@@ -29,3 +29,16 @@
 
 靶机装 Juice Shop v20.5.0（官方 GitHub release，node22 包，md5 核对一致），改 build/server.js 只绑 127.0.0.1:3000，不对外。
 首测：whatweb 认出标题和 uncommon headers；gobuster 第一次被 SPA 全 200 挡住，加 --exclude-length 9984 后扫出 /ftp、/assets、/rest、/api、/robots.txt。经验：单页应用目录爆破先测不存在路径的响应长度，再排除。
+## 2026-12-25 Juice Shop 每日练习 Day1（1→18/118）
+
+打法：靶机本机 curl/python 直连 127.0.0.1:3000，用 /api/Challenges 当记分板（只看名字/类别/已解，不看提示），按类别推进、自己想 payload。
+今日过题（17 新）：Security Policy（/.well-known/security.txt）、Confidential Document（/ftp/acquisitions.md）、Password Strength+Login Admin（admin 弱口令）、View Basket（普通用户 token 直接读 /rest/basket/1 IDOR）、Database Schema+User Credentials（搜索 UNION 注入：先 1→10 列试出 10 列，再拖 sqlite_master 和 Users 表）、Login Jim+Bender（登录 SQLi `邮箱'--`）、Forged Feedback（带 captcha 改 UserId=1）、Zero Stars（rating=0）、Manipulate Basket（篮子数量改 -5）、Poison Null Byte+Forgotten Developer/Sales Backup（/ftp/*.bak%2500.md 空字节绕 .md/.pdf 白名单）、Outdated Allowlist（/redirect 白名单内旧域名）、Admin Registration（注册时 role=admin 批量赋值）。
+经验：
+- 记分板 solved 有延迟，批量打完等几秒再查，不然误判没过（Forged Feedback、User Credentials 都晚一轮才亮）。
+- whoami 认 Cookie token=，/api/* 认 Authorization Bearer，两种头别混。
+- /ftp/ 目录页 urllib 会 IncompleteRead，curl 正常；列目录用 curl。
+- captcha 接口把 answer 直接回在响应里，防自动化形同虚设（待打对应题验证）。
+- 反馈 comment 里的 script 被服务端清掉（存空），API-only XSS 往商品 name 塞 script/iframe 都没亮，卡点留明天：换字段/编码绕 sanitizer。
+- 前端 main.js 里能 grep 出 administration/score-board/accounting 路由，管理区入口已定位，明天浏览器侧验证 Admin Section。
+- 重定向测试别让客户端自动跟随外链（urllib 默认跟），只看状态码。
+明天：XSS 类（API-only/DOM/Reflected）+ Admin Section + 安全问题重置密码（Jim/Bender 问题已摸到，答案靠社工线索不在靶场外找）。
