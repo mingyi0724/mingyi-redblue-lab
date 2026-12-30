@@ -78,3 +78,11 @@ probe11-14：Exposed Metrics（/metrics）、Empty/Repetitive Registration、Fiv
 ftp 战利品分析：coupons_2013.md.bak 12 张旧券全 Invalid，后缀单字符变异（字母数字全扫 5 位）无一有效，编码方式未破，Payback Time 卡住；incident-support.kdbx 用 pykeepass 试 608 个站内词/常见口令未破，主服务器 john 核心版无 keepass2john，下次带 rockyou/hashcat 再战；package.json.bak 待查漏洞组件版本。
 经验：前端触发类题（Score Board/DOM XSS/Admin Section 等）API 打不亮，必须真跑浏览器；headless shell + CDP 注入 token 是本地可行路。pyc 反编译工具 uncompyle6 装 /tmp venv 用完即弃。ssh 脚本里 ~ 会展开成 /root，路径写 /home/hatch 绝对路径。
 明天：Password Hash Leak、Payback Time 券编码、kdbx 带词表、package.json.bak 漏洞组件、Bonus Payload。
+
+## 2026-12-30 Juice Shop Day4（本地，39→45/118）
+靶场进程被换机杀掉、DB 重置 0/118：重启 juice-local 后回放 probe1-15+18 恢复 32，前端路由补 Score Board/Web3 Sandbox/DOM XSS/Bonus Payload/Admin Section，probe14 头部补 Upload Type/XXE（XXE 是 file-upload 传 xml 被 410 拒时回显实体才亮，b2b/v2/orders 里塞实体不亮）。
+今日真新过 7 题：Access Log（/support/logs 目录列表）、Allowlist Bypass（redirect 的 to 带白名单域名作 query/fragment 参数即放行）、Payback Time（篮子数量 -100 直接 checkout）、Web3 Sandbox（进 /#/web3-sandbox）、Bonus Payload（SoundCloud iframe 搜索）、Reset Jim's Password（安全问题答案 Samuel）、Forged Coupon。
+券码破解：coupons_2013.md.bak 是 Z85 编码，解出 JAN13-10…DEC13-15（月份+年份-折扣）；伪造 DEC26-99 应用成功、checkout 后亮题。Expired Coupon 仍卡：过期券（DEC13-15、NOV26-10）应用直接 404 Invalid，改篮子 coupon 字段无接口。
+卡点新记：Unsigned JWT（alg none）能过 /api/Users、Ephemeral Accountant（UNION 造 accountant@juice-sh.op 13 列登录成功、进 accounting 页）都实打通了但题不亮，判定条件待摸（可能要特定用户/接口）；Password Hash Leak 仍掩盖；CSRF 改密被 Blocked illegal activity；Product Tampering 改描述带 owasp.slack.com 链接不亮；Privacy Policy 路由这次没渲染出来（重置后丢了这题，净进度 45）。
+经验：Juice Shop 重启即重置进度，回放脚本是命根子，probe 要全留；前端类题 headless dump-dom + CDP 注入 token 两条路都通，websocket-client 装 /tmp/ws-lib。
+明天：Unsigned JWT/Ephemeral 判定条件、Expired Coupon、Christmas Special（UNION 搜已删商品语法待修）、kdbx 带 rockyou、NoSQL 类。
