@@ -86,3 +86,13 @@ ftp 战利品分析：coupons_2013.md.bak 12 张旧券全 Invalid，后缀单字
 卡点新记：Unsigned JWT（alg none）能过 /api/Users、Ephemeral Accountant（UNION 造 accountant@juice-sh.op 13 列登录成功、进 accounting 页）都实打通了但题不亮，判定条件待摸（可能要特定用户/接口）；Password Hash Leak 仍掩盖；CSRF 改密被 Blocked illegal activity；Product Tampering 改描述带 owasp.slack.com 链接不亮；Privacy Policy 路由这次没渲染出来（重置后丢了这题，净进度 45）。
 经验：Juice Shop 重启即重置进度，回放脚本是命根子，probe 要全留；前端类题 headless dump-dom + CDP 注入 token 两条路都通，websocket-client 装 /tmp/ws-lib。
 明天：Unsigned JWT/Ephemeral 判定条件、Expired Coupon、Christmas Special（UNION 搜已删商品语法待修）、kdbx 带 rockyou、NoSQL 类。
+
+## 2027-01-02 Juice Shop Day5（本地，重置回放 38→42/118）
+靶场进程又被换机杀掉、DB 重置 0/118：重启 juice-local（约 15 秒就绪），回放 probe1-15+19-21 恢复 38（前端类 Score Board/Privacy Policy/DOM XSS/Admin Section/Blockchain Hype/Web3 Sandbox/Bonus Payload 仍缺，/tmp/ws-lib 与 headless chrome 随换机丢失，CDP 路待重装）。
+今日真新过 3 题 + 回放恢复 1 题：
+- Christmas Special：搜索 UNION 拉全表（含 deletedAt 非空的已删商品，圣诞礼盒 id=10），直接把已删商品加进篮子 checkout 即亮。经验：UNION 全表比只查 deletedAt 更省事，deletedAt 字段直接标出已删行。
+- NoSQL Exfiltration：/rest/track-order/<id> 是 JS 注入面，`'||'1'=='1` 转储全部订单即亮（邮箱仍掩码）。同面 `'||sleep(2000)||'` 真延迟约 10 秒（逐单执行），但 NoSQL DoS 未亮，sleep(5000) 也只 10 秒疑似有上限/判定不同，卡点留。
+- Expired Coupon：过期券不是 Z85 月券，是前端 campaigns 字典里的活动码（WMNSDY/ORANGE 系列，validOn 写死在 main.js）；checkout 的 couponData 是 base64(码-毫秒时间戳)，把时间戳填成 validOn 当天即可绕过期校验。经验：main.js 里 grep coupon/campaign 能直接抠出前端校验逻辑，服务端不复核日期。
+- Forged Coupon（恢复）：Z85 月券只认当前月，DEC26 码到 2027-01 已失效，须用当月（JAN27-99）伪造。跨年回放要注意。
+卡点：NoSQL Manipulation（PUT reviews 传 id 对象只新建一条、不改存量）；Password Hash Leak（authentication-details 恒星号掩盖，参数绕不过）；Product Tampering（描述改 owasp.slack.com 链接仍不亮）；Reset Bender（Planet Express/MomCorp 等 Futurama 猜测全错，答案另有出处）；Amy/MC SafeSearch 哈希主题词字典未破，需 rockyou；Security Advisory（CSAF 三份都拉了不亮，2024 general 那份实际返回 SPA 首页）。
+明天：重装 headless chrome+ws-lib 补前端 7 题；带 rockyou 破 Amy/MC/Bender 哈希；NoSQL Manipulation 换 PATCH/$set 试。
